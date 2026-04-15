@@ -23,6 +23,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             // メール認証済みチェック（route定義で 'verified' と記述して使用）
             'verified' => \App\Http\Middleware\EnsureEmailIsVerified::class,
+            // ロールベースアクセス制御（例: ->middleware('role:admin') ）
+            'role'     => \App\Http\Middleware\CheckRole::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
