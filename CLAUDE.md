@@ -71,11 +71,19 @@ booking_confirmation / 3_days_before / 1_day_before / 2_hours_before / no_show_f
 - [x] Laravel Breezeインストール
 - [x] マイグレーション10テーブル作成
 - [x] Eloquentモデル作成
-- [ ] AppointmentController
-- [ ] PatientController
-- [ ] DoctorController
-- [ ] AvailabilityService
-- [ ] ReminderService
+- [x] AppointmentController
+- [x] PatientController
+- [x] DoctorController
+- [x] AvailabilityController
+- [x] ReminderController
+- [x] DashboardController
+- [x] AvailabilityService（getAvailableSlots実装済み）
+- [x] ReminderService（スタブ・TODO実装予定）
+- [x] BookingController（患者向け）
+- [x] SubscriptionController（スタブ・TODO実装予定）
+- [x] WebhookController（スタブ・TODO実装予定）
+- [x] CheckRoleミドルウェア
+- [x] APIルート定義（55本）
 - [ ] SendReminders（Scheduler）
-- [ ] BookingController（患者向け）
-- [ ] Stripe連携
+- [ ] ReminderService 本実装（Twilio SMS / SendGrid メール）
+- [ ] Stripe連携（SubscriptionController / WebhookController）
