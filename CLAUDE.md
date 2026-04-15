@@ -69,7 +69,7 @@ booking_confirmation / 3_days_before / 1_day_before / 2_hours_before / no_show_f
 - [x] Laravelセットアップ
 - [x] MySQLデータベース作成
 - [ ] Laravel Breezeインストール
-- [ ] マイグレーション10テーブル作成
+- [x] マイグレーション10テーブル作成
 - [ ] Eloquentモデル作成
 - [ ] AppointmentController
 - [ ] PatientController
