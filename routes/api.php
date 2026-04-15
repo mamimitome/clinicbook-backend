@@ -15,9 +15,7 @@ use App\Http\Controllers\Api\ReminderController;
 use App\Http\Controllers\Api\SubscriptionController;
 use App\Http\Controllers\Api\WebhookController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
-use App\Http\Controllers\Booking\BookingAppointmentController;
-use App\Http\Controllers\Booking\BookingAvailabilityController;
-use App\Http\Controllers\Booking\BookingClinicController;
+use App\Http\Controllers\Booking\BookingController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -28,25 +26,25 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('booking')->group(function () {
 
     // クリニック情報をスラッグで取得する（予約ページの初期表示に使用）
-    Route::get('/clinic/{slug}', [BookingClinicController::class, 'show']);
+    Route::get('/clinic/{slug}', [BookingController::class, 'getClinic']);
 
     // クリニックに所属する医師一覧を取得する
-    Route::get('/clinic/{slug}/doctors', [BookingClinicController::class, 'doctors']);
+    Route::get('/clinic/{slug}/doctors', [BookingController::class, 'getDoctors']);
 
     // 指定した医師・日付の予約可能な空き枠を取得する
-    Route::get('/availability/{doctorId}/{date}', [BookingAvailabilityController::class, 'slots']);
+    Route::get('/availability/{doctorId}/{date}', [BookingController::class, 'getAvailableSlots']);
 
     // 患者本人が予約を作成する（二重予約チェック・cancellation_token生成を含む）
-    Route::post('/appointments', [BookingAppointmentController::class, 'store']);
+    Route::post('/appointments', [BookingController::class, 'store']);
 
     // cancellation_token で予約内容を確認する
-    Route::get('/appointments/{token}', [BookingAppointmentController::class, 'show']);
+    Route::get('/appointments/{token}', [BookingController::class, 'show']);
 
-    // cancellation_token でキャンセルする
-    Route::patch('/appointments/{token}/cancel', [BookingAppointmentController::class, 'cancel']);
+    // cancellation_token でキャンセルする（予約24時間前まで可能）
+    Route::patch('/appointments/{token}/cancel', [BookingController::class, 'cancel']);
 
     // cancellation_token で日時変更する
-    Route::patch('/appointments/{token}/reschedule', [BookingAppointmentController::class, 'reschedule']);
+    Route::patch('/appointments/{token}/reschedule', [BookingController::class, 'reschedule']);
 });
 
 // =====================================================================
@@ -104,7 +102,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::patch('/{id}/cancel', [AppointmentController::class, 'cancel']);
 
         // ノーショー記録（無断キャンセルとしてステータスを更新する）
-        Route::patch('/{id}/no-show', [AppointmentController::class, 'noShow']);
+        Route::patch('/{id}/no-show', [AppointmentController::class, 'markNoShow']);
 
         // チェックイン（来院確認・ステータスをchecked_inに更新する）
         Route::patch('/{id}/check-in', [AppointmentController::class, 'checkIn']);
@@ -160,10 +158,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('availability')->group(function () {
 
         // 指定した医師の週次スケジュール一覧を取得する
-        Route::get('/doctor/{doctorId}', [AvailabilityController::class, 'show']);
+        Route::get('/doctor/{doctorId}', [AvailabilityController::class, 'index']);
 
-        // 指定した医師の週次スケジュールを一括保存する（差分更新）
-        Route::put('/doctor/{doctorId}', [AvailabilityController::class, 'save']);
+        // 指定した医師の週次スケジュールを一括保存する（全削除→再登録）
+        Route::put('/doctor/{doctorId}', [AvailabilityController::class, 'upsert']);
 
         // 休診日一覧を取得する
         Route::get('/blocked', [AvailabilityController::class, 'blockedDates']);
@@ -180,8 +178,8 @@ Route::middleware('auth:sanctum')->group(function () {
     // ------------------------------------------------------------------
     Route::prefix('reminders')->group(function () {
 
-        // リマインド送信設定を取得する（1クリニック1設定）
-        Route::get('/settings', [ReminderController::class, 'settings']);
+        // リマインド送信設定を取得する（なければデフォルト値で作成して返す）
+        Route::get('/settings', [ReminderController::class, 'getSettings']);
 
         // リマインド送信設定を更新する
         Route::patch('/settings', [ReminderController::class, 'updateSettings']);
@@ -189,8 +187,8 @@ Route::middleware('auth:sanctum')->group(function () {
         // SMS・メールの送信履歴一覧を取得する
         Route::get('/logs', [ReminderController::class, 'logs']);
 
-        // 指定した予約のリマインドを手動送信する
-        Route::post('/send/{appointmentId}', [ReminderController::class, 'send']);
+        // 指定した予約のリマインドを手動で即時送信する
+        Route::post('/send/{appointmentId}', [ReminderController::class, 'sendNow']);
     });
 
     // ------------------------------------------------------------------

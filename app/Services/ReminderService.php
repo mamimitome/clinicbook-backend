@@ -34,4 +34,15 @@ class ReminderService
         // - no_show_followup（フォローアップメール）
         // メール送信前に patient->email_consent を確認すること
     }
+
+    /**
+     * 指定した予約のリマインドを手動で即時送信する
+     * ReminderController::sendNow() から呼び出す
+     */
+    public function sendNow(Appointment $appointment): void
+    {
+        // TODO: 実装予定
+        // - pending状態のリマインドを即時送信する
+        // SMS送信前に patient->sms_consent、メール送信前に patient->email_consent を確認すること
+    }
 }
